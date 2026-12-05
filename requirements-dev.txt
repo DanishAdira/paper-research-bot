@@ -1,0 +1,6 @@
+-r requirements.txt
+pytest==8.4.2
+
+# scripts/ 配下のローカル実行用
+boto3
+google-genai

@@ -1,0 +1,23 @@
+*.swp
+__pycache__
+.pytest_cache
+.venv
+*.egg-info
+/py/
+.env
+.env.*
+*.pyc
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
+
+# CDK asset staging directory
+.cdk.staging
+cdk.out
+
+/out
+
+/build
+
+/data
