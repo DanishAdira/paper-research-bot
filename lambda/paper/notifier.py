@@ -80,6 +80,8 @@ def build_digest_message(
     stars_text: str,
     rank: int,
     aspect_count: int,
+    overall_rank: int,
+    overall_count: int,
     summary_markdown: str,
     s3_uri: str,
     scheduled_aspect_label: str | None = None,
@@ -98,7 +100,7 @@ def build_digest_message(
         f"掲載先: {paper.get('venue') or '不明'}",
         f"URL: {paper.get('url', '')}",
         f"関連スコア: {score:.3f}（観点: {aspect_label}）",
-        f"関連度: {stars_text}（観点内 {rank} / {aspect_count} 位）",
+        f"関連度: {stars_text}（全体 {overall_rank} / {overall_count} 位、観点内 {rank} / {aspect_count} 位）",
         f"取得元: {', '.join(paper.get('sources') or [])}",
     ]
     if scheduled_aspect_label:

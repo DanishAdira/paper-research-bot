@@ -41,14 +41,15 @@ def test_format_authors():
 def test_build_digest_message():
     subject, body = notifier.build_digest_message(
         DAY, PAPER, score=0.7123, aspect_label="深層状態空間モデル", stars_text="★★☆",
-        rank=3, aspect_count=45, summary_markdown="# Melon\n## 目的\n...",
+        rank=3, aspect_count=45, overall_rank=120, overall_count=600,
+        summary_markdown="# Melon\n## 目的\n...",
         s3_uri="s3://bucket/digests/2026/12/06/doi_10.1_x.md",
     )
     assert subject == "[paper-research-bot] 2026-12-06 Daily Paper"
     assert body.startswith("本日の論文（2026年12月6日）")
     assert "著者: A, B, C ほか" in body
     assert "関連スコア: 0.712（観点: 深層状態空間モデル）" in body
-    assert "関連度: ★★☆（観点内 3 / 45 位）" in body
+    assert "関連度: ★★☆（全体 120 / 600 位、観点内 3 / 45 位）" in body
     assert "取得元: arxiv, openalex" in body
     assert "# Melon" in body
     assert body.endswith("保存先: s3://bucket/digests/2026/12/06/doi_10.1_x.md")
@@ -58,7 +59,7 @@ def test_build_digest_message():
 def test_build_digest_message_mentions_fallback():
     _, body = notifier.build_digest_message(
         DAY, PAPER, score=0.7, aspect_label="B", stars_text="★☆☆", rank=1, aspect_count=1,
-        summary_markdown="x", s3_uri="s3://b/k", scheduled_aspect_label="A",
+        overall_rank=1, overall_count=1, summary_markdown="x", s3_uri="s3://b/k", scheduled_aspect_label="A",
     )
     assert "予定の観点「A」に候補がなかった" in body
 

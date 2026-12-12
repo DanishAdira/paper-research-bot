@@ -140,8 +140,9 @@ def run_digest(now: datetime, *, notify: bool) -> dict[str, Any]:
         raise RuntimeError(f"選んだ論文がテーブルにありません: {paper_id}")
 
     aspect = profile.get_aspect(selection.aspect_id)
-    logger.info("選定: %s [%s] 観点内 %d/%d 位 %s",
-                paper_id, aspect.id, selection.rank, selection.aspect_count, selection.stars_text)
+    logger.info("選定: %s [%s] 観点内 %d/%d 位 全体 %d/%d 位 %s",
+                paper_id, aspect.id, selection.rank, selection.aspect_count,
+                selection.overall_rank, selection.overall_count, selection.stars_text)
 
     # 要約・保存のどこかで失敗したら、status は candidate のまま（次回また候補になる）
     summary = summarizer.summarize(
@@ -173,6 +174,8 @@ def run_digest(now: datetime, *, notify: bool) -> dict[str, Any]:
             stars_text=selection.stars_text,
             rank=selection.rank,
             aspect_count=selection.aspect_count,
+            overall_rank=selection.overall_rank,
+            overall_count=selection.overall_count,
             summary_markdown=summary.markdown,
             s3_uri=f"s3://{config.require(config.DIGEST_BUCKET_ENV)}/{s3_key}",
             scheduled_aspect_label=scheduled,
@@ -186,6 +189,8 @@ def run_digest(now: datetime, *, notify: bool) -> dict[str, Any]:
         "scheduled_aspect": selection.scheduled_aspect_id,
         "rank": selection.rank,
         "aspect_count": selection.aspect_count,
+        "overall_rank": selection.overall_rank,
+        "overall_count": selection.overall_count,
         "stars": selection.stars,
         "score": selection.candidate.score,
         "s3_key": s3_key,

@@ -73,16 +73,43 @@ def test_select_rank_and_stars():
     sel = _select(candidates, top_k=1)  # top_k=1 なら必ず1位
     assert sel.candidate.paper_id == "a0"
     assert (sel.rank, sel.aspect_count) == (1, 30)
+    assert (sel.overall_rank, sel.overall_count) == (1, 30)
     assert sel.top_fraction == pytest.approx(1 / 30)
     assert sel.stars == 3
     assert sel.stars_text == "★★★"
     assert sel.aspect_id == sel.scheduled_aspect_id == "a"
 
 
-def test_select_small_aspect_gets_fewer_stars():
-    # 候補が4件しかない観点の1位は上位25% → ★★☆
-    sel = _select([_c(f"a{i}", 0.9 - i * 0.01, "a") for i in range(4)], top_k=1)
-    assert sel.stars == 2
+def test_select_stars_use_overall_rank():
+    # 観点 a では1位でも、全体では他の観点の候補より低い → ★は全体の順位で決まる
+    candidates = (
+        [_c("a0", 0.80, "a")]
+        + [_c(f"b{i}", 0.90 - i * 0.001, "b") for i in range(5)]
+        + [_c(f"c{i}", 0.70 - i * 0.001, "c") for i in range(4)]
+    )
+    sel = _select(candidates, top_k=1)
+    assert sel.candidate.paper_id == "a0"
+    assert (sel.rank, sel.aspect_count) == (1, 1)
+    assert (sel.overall_rank, sel.overall_count) == (6, 10)  # 上位60% → ★☆☆
+    assert sel.stars == 1
+
+
+def test_select_overall_rank_ties_take_upper_rank():
+    candidates = [_c("b0", 0.9, "b"), _c("a0", 0.8, "a"), _c("b1", 0.8, "b"), _c("c0", 0.7, "c")]
+    sel = _select(candidates, top_k=1)
+    assert sel.candidate.paper_id == "a0"
+    assert sel.overall_rank == 2  # 同点の b1 と同じ順位
+
+
+def test_select_overall_pool_excludes_filtered_candidates():
+    candidates = [
+        _c("a0", 0.80, "a"),
+        _c("x", 0.99, "removed_aspect"),            # 現在のプロファイルにない観点
+        _c("y", 0.98, "b", published="2019-01-01"),  # 期間外
+        _c("z", 0.50, "b"),                          # MIN_SCORE 未満
+    ]
+    sel = _select(candidates, min_score=0.7)
+    assert (sel.overall_rank, sel.overall_count) == (1, 1)
 
 
 def test_select_falls_back_to_next_aspect():

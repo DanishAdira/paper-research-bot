@@ -86,7 +86,7 @@ MAX_RESULTS_PER_QUERY = _get_int("MAX_RESULTS_PER_QUERY", 50)
 TOP_K = _get_int("TOP_K", 10)
 MIN_SCORE = _get_float("MIN_SCORE", 0.0)
 
-# 要約の「関連度 ★」の閾値（docs/SPEC.md §8）。選ばれた論文が、その観点の候補の中で
+# 要約の「関連度 ★」の閾値（docs/SPEC.md §8）。選ばれた論文が、全候補（全観点）の中で
 # 上位何割に入るかで決める。既定 "0.1,0.3": 上位10%以内 ★★★ / 30%以内 ★★☆ / それ以外 ★☆☆
 # 値を増やすと★の段階も増える（例 "0.05,0.2,0.5" → 最大★4つ）
 STAR_THRESHOLDS = _get_thresholds("STAR_THRESHOLDS", (0.1, 0.3))
