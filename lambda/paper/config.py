@@ -37,6 +37,20 @@ def _get_float(name: str, default: float) -> float:
         raise ValueError(f"環境変数 {name} は数値である必要があります: {value!r}") from e
 
 
+def _get_thresholds(name: str, default: tuple[float, ...]) -> tuple[float, ...]:
+    """カンマ区切りの割合（0〜1、小さい順）を読む。例: "0.1,0.3" """
+    value = os.environ.get(name, "").strip()
+    if not value:
+        return default
+    try:
+        result = tuple(float(v) for v in value.split(","))
+    except ValueError as e:
+        raise ValueError(f"環境変数 {name} はカンマ区切りの数値である必要があります: {value!r}") from e
+    if not result or any(not 0 < v <= 1 for v in result) or list(result) != sorted(set(result)):
+        raise ValueError(f"環境変数 {name} は 0 より大きく 1 以下の値を小さい順に並べる必要があります: {value!r}")
+    return result
+
+
 def require(name: str) -> str:
     """デプロイ後に決まる値（テーブル名など）を取得する。未設定ならエラー"""
     value = os.environ.get(name, "").strip()
@@ -71,3 +85,8 @@ MAX_RESULTS_PER_QUERY = _get_int("MAX_RESULTS_PER_QUERY", 50)
 # ===== 選定 =====
 TOP_K = _get_int("TOP_K", 10)
 MIN_SCORE = _get_float("MIN_SCORE", 0.0)
+
+# 要約の「関連度 ★」の閾値（docs/SPEC.md §8）。選ばれた論文が、その観点の候補の中で
+# 上位何割に入るかで決める。既定 "0.1,0.3": 上位10%以内 ★★★ / 30%以内 ★★☆ / それ以外 ★☆☆
+# 値を増やすと★の段階も増える（例 "0.05,0.2,0.5" → 最大★4つ）
+STAR_THRESHOLDS = _get_thresholds("STAR_THRESHOLDS", (0.1, 0.3))

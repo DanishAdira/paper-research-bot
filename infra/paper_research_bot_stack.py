@@ -1,15 +1,164 @@
-"""paper-research-bot の CDK スタック
+"""paper-research-bot の CDK スタック（docs/SPEC.md §11）
 
-Day 1 Step 1 の時点ではリソースを持たない空のスタック。
-DynamoDB・S3・Lambda・SNS などは Day 2 で追加する（docs/SPEC.md §11）。
+Day 2 Step 4: DynamoDB、S3、Lambda、レイヤー、ロググループ、SNS、権限
+Day 3 で追加予定: EventBridge Scheduler、CloudWatch Alarm、DynamoDB / S3 の RETAIN 化
 
-注意: 固定のリソース名には必ず接頭辞 `paper-research-` を付ける。
-`company-research-` は稼働中の企業研究システムが使っているため使わない。
+注意:
+- 固定のリソース名には必ず接頭辞 `paper-research-` を付ける。
+  `company-research-` は稼働中の企業研究システムが使っているため使わない。
+- SNS の購読（メールアドレス）はここに書かない。ユーザーが CLI で登録する。
+- Gemini の APIキーはユーザーが手動登録した SSM パラメータを参照するだけで、作成しない。
 """
-from aws_cdk import Stack
+from __future__ import annotations
+
+from pathlib import Path
+
+from aws_cdk import (
+    CfnOutput,
+    Duration,
+    RemovalPolicy,
+    Stack,
+    aws_dynamodb as dynamodb,
+    aws_lambda as _lambda,
+    aws_logs as logs,
+    aws_s3 as s3,
+    aws_sns as sns,
+    aws_ssm as ssm,
+)
 from constructs import Construct
+
+ROOT = Path(__file__).resolve().parent.parent
+LAMBDA_CODE_DIR = ROOT / "lambda" / "paper"
+DEFAULT_LAYER_DIR = ROOT / "build" / "layer"
+
+FUNCTION_NAME = "paper-research-bot"
+TABLE_NAME = "paper-research-papers"
+STATUS_INDEX = "status-score-index"
+TOPIC_NAME = "paper-research-bot-notify"
+GEMINI_PARAM_NAME = "/paper-research-bot/gemini-api-key"
+
+# Lambda の環境変数のうち、CDK で決まるもの以外（docs/SPEC.md §12）
+LAMBDA_SETTINGS = {
+    "STATUS_INDEX": STATUS_INDEX,
+    "GEMINI_PARAM_NAME": GEMINI_PARAM_NAME,
+    "GEMINI_MODEL": "gemini-3.5-flash-lite",
+    "GEMINI_EMBED_MODEL": "gemini-embedding-2",
+    "EMBED_DIM": "768",
+    "LOOKBACK_YEARS": "5",
+    "MAX_RESULTS_PER_QUERY": "50",
+    "TOP_K": "10",
+    "MIN_SCORE": "0",  # Day 3 で評価結果と収集時の分布をもとに決める
+    "STAR_THRESHOLDS": "0.1,0.3",
+}
 
 
 class PaperResearchBotStack(Stack):
-    def __init__(self, scope: Construct, construct_id: str, **kwargs) -> None:
+    def __init__(
+        self,
+        scope: Construct,
+        construct_id: str,
+        *,
+        layer_dir: str | Path = DEFAULT_LAYER_DIR,
+        **kwargs,
+    ) -> None:
         super().__init__(scope, construct_id, **kwargs)
+
+        # ===== 論文テーブル =====
+        # PK: paper_id。status=candidate（未配信）/ sent（配信済み）
+        self.papers_table = dynamodb.Table(
+            self,
+            "PapersTable",
+            table_name=TABLE_NAME,
+            partition_key=dynamodb.Attribute(name="paper_id", type=dynamodb.AttributeType.STRING),
+            billing_mode=dynamodb.BillingMode.PAY_PER_REQUEST,
+            removal_policy=RemovalPolicy.DESTROY,  # 開発中。Day 3 で RETAIN に変更する
+        )
+        # 未配信の候補をスコア順に取るための GSI。
+        # 毎日すべての候補を読むため、選定に必要な項目だけを含める（docs/SPEC.md §10）
+        self.papers_table.add_global_secondary_index(
+            index_name=STATUS_INDEX,
+            partition_key=dynamodb.Attribute(name="status", type=dynamodb.AttributeType.STRING),
+            sort_key=dynamodb.Attribute(name="score", type=dynamodb.AttributeType.NUMBER),
+            projection_type=dynamodb.ProjectionType.INCLUDE,
+            non_key_attributes=["best_aspect", "published_date"],
+        )
+
+        # ===== 要約の保存先 =====
+        self.digest_bucket = s3.Bucket(
+            self,
+            "DigestBucket",
+            block_public_access=s3.BlockPublicAccess.BLOCK_ALL,
+            encryption=s3.BucketEncryption.S3_MANAGED,
+            enforce_ssl=True,
+            removal_policy=RemovalPolicy.DESTROY,  # 開発中。Day 3 で RETAIN に変更する
+            auto_delete_objects=True,
+        )
+
+        # ===== 通知用 SNS トピック（購読は CLI で登録する）=====
+        self.notify_topic = sns.Topic(
+            self,
+            "NotifyTopic",
+            topic_name=TOPIC_NAME,
+            display_name="paper-research-bot",
+        )
+
+        # ===== 依存ライブラリのレイヤー（build/layer を事前にビルドしておく）=====
+        deps_layer = _lambda.LayerVersion(
+            self,
+            "DepsLayer",
+            code=_lambda.Code.from_asset(str(layer_dir)),
+            compatible_runtimes=[_lambda.Runtime.PYTHON_3_12],
+            compatible_architectures=[_lambda.Architecture.X86_64],
+            description="google-genai, numpy, pyyaml",
+        )
+
+        # ===== ログ（保持期間30日）=====
+        log_group = logs.LogGroup(
+            self,
+            "FunctionLogs",
+            log_group_name=f"/aws/lambda/{FUNCTION_NAME}",
+            retention=logs.RetentionDays.ONE_MONTH,
+            removal_policy=RemovalPolicy.DESTROY,
+        )
+
+        # ===== Lambda（mode で collect / digest を切り替える）=====
+        self.function = _lambda.Function(
+            self,
+            "Function",
+            function_name=FUNCTION_NAME,
+            runtime=_lambda.Runtime.PYTHON_3_12,
+            architecture=_lambda.Architecture.X86_64,
+            handler="handler.lambda_handler",
+            code=_lambda.Code.from_asset(
+                str(LAMBDA_CODE_DIR),
+                exclude=["__pycache__", "*.pyc", "requirements.txt"],
+            ),
+            layers=[deps_layer],
+            memory_size=512,
+            timeout=Duration.minutes(15),
+            retry_attempts=0,  # 非同期実行時の自動リトライを無効化（二重配信・二重課金を防ぐ）
+            log_group=log_group,
+            environment={
+                "PAPERS_TABLE": self.papers_table.table_name,
+                "DIGEST_BUCKET": self.digest_bucket.bucket_name,
+                "NOTIFY_TOPIC_ARN": self.notify_topic.topic_arn,
+                **LAMBDA_SETTINGS,
+            },
+        )
+
+        # ===== 権限（リソースごとに最小限）=====
+        self.papers_table.grant_read_write_data(self.function)  # GSI への Query を含む
+        self.digest_bucket.grant_put(self.function)
+        self.notify_topic.grant_publish(self.function)
+        gemini_param = ssm.StringParameter.from_secure_string_parameter_attributes(
+            self,
+            "GeminiApiKeyParam",
+            parameter_name=GEMINI_PARAM_NAME,
+        )
+        gemini_param.grant_read(self.function)
+
+        # ===== 出力（CLI での購読登録や確認に使う）=====
+        CfnOutput(self, "FunctionName", value=self.function.function_name)
+        CfnOutput(self, "PapersTableName", value=self.papers_table.table_name)
+        CfnOutput(self, "DigestBucketName", value=self.digest_bucket.bucket_name)
+        CfnOutput(self, "NotifyTopicArn", value=self.notify_topic.topic_arn)
