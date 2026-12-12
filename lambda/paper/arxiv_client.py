@@ -129,16 +129,7 @@ def search(
     sleep=time.sleep,
     monotonic=time.monotonic,
 ) -> list[Paper]:
-    """1つの検索語で arXiv を検索し、期間内でアブストラクトのある論文を返す
-
-    直前のリクエストから3秒経っていなければ待ってから送る。
-    """
-    global _last_request_at
-    if _last_request_at is not None:
-        wait = REQUEST_INTERVAL_SEC - (monotonic() - _last_request_at)
-        if wait > 0:
-            sleep(wait)
-
+    """1つの検索語で arXiv を検索し、期間内でアブストラクトのある論文を返す"""
     params = {
         "search_query": build_search_query(query, since, until),
         "start": 0,
@@ -146,11 +137,39 @@ def search(
         "sortBy": "relevance",
         "sortOrder": "descending",
     }
-    try:
-        body = fetch(API_URL, params)
-    finally:
-        _last_request_at = monotonic()
-
+    body = _request(params, fetch=fetch, sleep=sleep, monotonic=monotonic)
     papers = parse_feed(body)
     # 念のためコード側でも期間とアブストラクトを確認する
     return [p for p in papers if p.abstract and is_within(p.published_date, since, until)]
+
+
+def fetch_by_ids(
+    arxiv_ids: list[str],
+    *,
+    fetch: Fetcher = _arxiv_fetch,
+    sleep=time.sleep,
+    monotonic=time.monotonic,
+) -> list[Paper]:
+    """arXiv ID を指定して論文を取得する（評価スクリプト用。期間では絞らない）"""
+    if not arxiv_ids:
+        return []
+    params = {
+        "id_list": ",".join(normalize_arxiv_id(i) for i in arxiv_ids),
+        "start": 0,
+        "max_results": len(arxiv_ids),
+    }
+    body = _request(params, fetch=fetch, sleep=sleep, monotonic=monotonic)
+    return parse_feed(body)
+
+
+def _request(params: dict, *, fetch: Fetcher, sleep, monotonic) -> bytes:
+    """直前のリクエストから3秒経っていなければ待ってから送る"""
+    global _last_request_at
+    if _last_request_at is not None:
+        wait = REQUEST_INTERVAL_SEC - (monotonic() - _last_request_at)
+        if wait > 0:
+            sleep(wait)
+    try:
+        return fetch(API_URL, params)
+    finally:
+        _last_request_at = monotonic()

@@ -11,8 +11,11 @@
 # - v2: 網目メロン（netted melon / muskmelon）に寄せる。一般的すぎて他の果物ばかり上位になっていたため、
 #       fruit_quality_image / fruit_segmentation / melon_cultivation_physiology の text を絞り、
 #       0件だった検索語を短い語に置き換えた
+# - v3: state_space_model の text を分野を問わない書き方に変更。評価（eval/labeled.yaml）で
+#       医療・電力など農業以外の深層状態空間モデルの論文も「関連あり」としたが、
+#       「作物の生育に応用した」に限定した text ではスコアが低く出ていたため
 
-version: 2
+version: 3
 aspects:
   - id: fruit_quality_image
     label: 画像による果実品質推定
@@ -39,8 +42,10 @@ aspects:
   - id: state_space_model
     label: 深層状態空間モデル
     text: >
-      Deep state-space models for time-series prediction and latent state
-      estimation, applied to crop growth or environmental dynamics.
+      Deep state-space models as a method for time-series prediction and latent
+      state estimation, such as deep latent variable state-space models, deep
+      Kalman filters, and structured state-space sequence models (S4, Mamba),
+      in any application domain.
     queries:
       - deep state space model crop growth
       - deep state space model time series prediction

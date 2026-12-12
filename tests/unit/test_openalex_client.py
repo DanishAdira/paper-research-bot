@@ -122,6 +122,23 @@ def test_parse_work_tolerates_missing_nested_fields():
     assert p.authors == []
 
 
+# ===== get_work =====
+
+def test_get_work_builds_url_for_doi():
+    calls = []
+
+    def fake_fetch(url, params):
+        calls.append((url, params))
+        return json.dumps(_work()).encode()
+
+    work = openalex_client.get_work("doi:10.1007/s11694-023-02092-3", fetch=fake_fetch)
+    url, params = calls[0]
+    # DOI の / と : はエスケープせずにパスに入れる
+    assert url == "https://api.openalex.org/works/doi:10.1007/s11694-023-02092-3"
+    assert "abstract_inverted_index" in params["select"]
+    assert work["id"] == "https://openalex.org/W100"
+
+
 # ===== search =====
 
 def test_search_paginates_and_limits(monkeypatch):

@@ -124,6 +124,25 @@ def test_search_filters_by_date_and_sends_params():
     assert "search_query=" in urlencode(params)
 
 
+def test_fetch_by_ids_sends_id_list():
+    calls = []
+
+    def fake_fetch(url, params):
+        calls.append(params)
+        return FEED
+
+    papers = arxiv_client.fetch_by_ids(["2401.01234v2", "arXiv:2301.00001"], fetch=fake_fetch)
+    assert calls[0]["id_list"] == "2401.01234,2301.00001"
+    assert calls[0]["max_results"] == 2
+    assert "search_query" not in calls[0]
+    # 評価用なので期間では絞らない（2019年の論文も返る）
+    assert len(papers) == 3
+
+
+def test_fetch_by_ids_empty():
+    assert arxiv_client.fetch_by_ids([], fetch=lambda u, p: pytest.fail("呼ばれないはず")) == []
+
+
 def test_search_waits_3_seconds_between_requests():
     slept = []
     clock = iter([100.0, 101.0, 101.0])  # 1回目の後 → 2回目の前 → 2回目の後

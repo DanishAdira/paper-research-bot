@@ -18,6 +18,7 @@ from __future__ import annotations
 import json
 import logging
 import time
+import urllib.parse
 from datetime import date
 from typing import Any
 
@@ -147,6 +148,15 @@ def _paper_url(paper_id: str, primary_location: dict[str, Any], openalex_id: str
     if kind == "doi":
         return f"https://doi.org/{value}"
     return primary_location.get("landing_page_url") or openalex_id or ""
+
+
+def get_work(identifier: str, *, fetch: Fetcher = http_get) -> dict[str, Any]:
+    """1件の Work を取得する（評価スクリプト用。単一取得は無料）
+
+    identifier: "doi:10.xxxx/yyyy" または "W123..."。見つからなければ HttpError（status=404）
+    """
+    url = f"{API_URL}/{urllib.parse.quote(identifier, safe=':/')}"
+    return json.loads(fetch(url, {"select": ",".join(SELECT_FIELDS)}))
 
 
 def search(

@@ -1,0 +1,131 @@
+# プロファイル評価用のラベル付き論文（docs/SPEC.md §15.1）
+#
+# - id:    論文ID。doi:<DOI> / arxiv:<ID> / openalex:<W...> のいずれか
+# - label: 1 = 自分の研究に関連する / 0 = 無関係
+# - title: 確認用（評価には使わない。メタデータは id で取得し直す）
+# - memo:  選んだ理由など（評価には使わない）
+#
+# 下書き（2026-12-12）: out/preview_scores.csv（profile v2）から Claude が候補を選んだもの。
+# ラベルが正しいかを確認して修正すること。自分の研究で読んだ論文（収集結果に無いもの）を
+# 加えると、収集の偏りに左右されない評価になる。
+#
+# 「無関係」には、上位に紛れていた紛らわしい論文（他の果物、農業以外の状態空間モデル、
+# 食品としてのメロン）を多めに入れている。明らかに無関係な論文ばかりだと、評価が甘くなるため。
+
+papers:
+  # ===== 関連あり（1）=====
+  - id: doi:10.3390/horticulturae10101115
+    label: 1
+    title: CmSN Regulates Fruit Skin Netting Formation in Melon
+    memo: メロンの網目形成
+
+  - id: doi:10.3390/horticulturae12020194
+    label: 1
+    title: Climate-Dependent Effects of Root Restriction on Yield and Quality of Netted Melon in a South China Greenhouse
+    memo: 温室の網目メロンの栽培と品質
+
+  - id: doi:10.1371/journal.pone.0341551
+    label: 1
+    title: Pruning-fruit retention and plant models strategies to improve growth, quality, and yield of netted melon in Arid regions
+    memo: 網目メロンの栽培管理
+
+  - id: doi:10.1016/j.atech.2025.100811
+    label: 1
+    title: "A non-destructive approach: Estimation of melon Fruit quality attributes and nutrients using hyperspectral imaging coupled with machine learning"
+    memo: メロンの非破壊品質推定
+
+  - id: doi:10.35633/inmateh-77-09
+    label: 1
+    title: A MELON FRUIT DIAMETER MEASUREMENT METHOD BASED ON AN IMPROVED MASK R-CNN
+    memo: メロンのセグメンテーションによる計測
+
+  - id: doi:10.1016/j.jfca.2026.109423
+    label: 1
+    title: "EM-DenseUNet: A DenseUNet-based model for semantic segmentation of melon fruits and stems under nighttime multicolor supplementary illumination"
+    memo: メロン果実のセグメンテーション
+
+  - id: doi:10.3390/agronomy14051070
+    label: 1
+    title: Machine Learning-Powered Forecasting of Climate Conditions in Smart Greenhouse Containing Netted Melons
+    memo: 網目メロン温室の環境予測
+
+  - id: arxiv:2203.02057
+    label: 1
+    title: Interpretable Latent Variables in Deep State Space Models
+    memo: 深層状態空間モデル（手法）
+
+  - id: arxiv:2507.06336
+    label: 1
+    title: Self-supervised learning predicts plant growth trajectories from multi-modal industrial greenhouse data
+    memo: 温室データによる生育予測
+
+  - id: doi:10.1016/j.inpa.2025.11.002
+    label: 1
+    title: "Prediction of greenhouse temperature and humidity across growing seasons: Hybridization of process-based model and deep neural networks"
+    memo: プロセスモデルと深層学習のハイブリッド
+
+  - id: arXiv:2206.13783
+    label: 1
+    title: Empirical rule of fruit rind fragmentation in muskmelon netting
+    memo: メロンの網目形成における果皮の破断の経験則
+
+  - id: doi:10.1007/s11694-023-02092-3
+    label: 1
+    title: Non-destructive classification of melon sweetness levels using segmented rind properties based on semantic segmentation models
+    memo: U-Net系のセマンティックセグメンテーションによるメロンの非破壊糖度分類
+
+
+  # ===== 無関係（0）=====
+  # --- 紛らわしい: 他の果物のセグメンテーション（profile v1 で上位を占めていた）---
+  - id: doi:10.3390/horticulturae11050525
+    label: 0
+    title: Comprehensive Evaluation of Paprika Instance Segmentation Models Based on Segmentation Quality and Confidence Score Reliability
+    memo: パプリカ（v2 でも1位）
+
+  - id: doi:10.1038/s41598-026-46784-4
+    label: 0
+    title: Deep learning based instance segmentation of mandarin fruit slices for precision assessment and morphological quantification
+    memo: ミカンの断面
+
+  - id: doi:10.3390/agriculture16212402
+    label: 0
+    title: Research on a Strawberry Fruit Instance Segmentation Method Integrating Multi-Scale Features
+    memo: イチゴ
+
+  # --- 紛らわしい: 農業以外の状態空間モデル ---
+  - id: doi:10.1109/tpwrs.2025.3647539
+    label: 1
+    title: "PowerMamba: A Deep State Space Model and Comprehensive Benchmark for Time Series Prediction in Electric Power Systems"
+    memo: 電力系統（手法は近いが分野が違う。関連ありにするかは要判断）
+
+  - id: doi:10.1371/journal.pone.0341003
+    label: 1
+    title: A deep state-space analysis framework for cancer patient latent state estimation and classification from EHR time-series data
+    memo: 医療データ
+
+  # --- 紛らわしい: 食品・病害としてのメロン ---
+  - id: doi:10.36948/ijfmr.2026.v08i02.76781
+    label: 0
+    title: Sustainable Valorization of Muskmelon (Cucumis Melo) Fruit Pulp in Functional Cookie Development
+    memo: メロン果肉を使ったクッキー
+
+  - id: doi:10.1515/chem-2024-0100
+    label: 0
+    title: Research on technological process for production of muskmelon juice (Cucumis melo L.)
+    memo: メロンジュースの製造
+
+  - id: doi:10.3390/jof9070745
+    label: 0
+    title: Electrostatic Atomized Water Particles Induce Disease Resistance in Muskmelon (Cucumis melo L.) against Postharvest Fruit Rot Caused by Fusarium incarnatum
+    memo: 収穫後の病害（研究との関係を要判断）
+
+  # --- 明らかに無関係（基準として少しだけ）---
+  - id: doi:10.56367/oag-050-12513
+    label: 0
+    title: Digital twins for zero-emission inland waterway transport
+    memo: 内陸水運のデジタルツイン
+
+  - id: doi:10.1093/fh/crae049
+    label: 0
+    title: "Introduction: international/transnational perspectives on the history of French socialism"
+    memo: 歴史学
