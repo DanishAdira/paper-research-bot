@@ -1,4 +1,4 @@
-"""研究プロファイル（profile.yaml）の読み込みと検証（docs/SPEC.md §5）"""
+"""研究プロファイル（profile.yaml）の読み込みと検証（docs/SPEC.md §4）"""
 from __future__ import annotations
 
 import re

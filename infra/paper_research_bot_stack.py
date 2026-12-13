@@ -1,4 +1,4 @@
-"""paper-research-bot の CDK スタック（docs/SPEC.md §11）
+"""paper-research-bot の CDK スタック（docs/SPEC.md §10）
 
 Day 2 Step 4: DynamoDB、S3、Lambda、レイヤー、ロググループ、SNS、権限
 Day 3: EventBridge Scheduler、CloudWatch Alarm、DynamoDB / S3 の RETAIN 化
@@ -42,7 +42,7 @@ STATUS_INDEX = "status-score-index"
 TOPIC_NAME = "paper-research-bot-notify"
 GEMINI_PARAM_NAME = "/paper-research-bot/gemini-api-key"
 
-# Lambda の環境変数のうち、CDK で決まるもの以外（docs/SPEC.md §12）
+# Lambda の環境変数のうち、CDK で決まるもの以外（docs/SPEC.md §11）
 LAMBDA_SETTINGS = {
     "STATUS_INDEX": STATUS_INDEX,
     "GEMINI_PARAM_NAME": GEMINI_PARAM_NAME,
@@ -81,7 +81,7 @@ class PaperResearchBotStack(Stack):
             removal_policy=RemovalPolicy.RETAIN,
         )
         # 未配信の候補をスコア順に取るための GSI。
-        # 毎日すべての候補を読むため、選定に必要な項目だけを含める（docs/SPEC.md §10）
+        # 毎日すべての候補を読むため、選定に必要な項目だけを含める（docs/SPEC.md §9）
         self.papers_table.add_global_secondary_index(
             index_name=STATUS_INDEX,
             partition_key=dynamodb.Attribute(name="status", type=dynamodb.AttributeType.STRING),

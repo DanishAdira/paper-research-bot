@@ -1,4 +1,4 @@
-"""Gemini の埋め込みでテキストをベクトル化する（docs/SPEC.md §6）
+"""Gemini の埋め込みでテキストをベクトル化する（docs/SPEC.md §5）
 
 公式ドキュメント（2026-12-05 確認）: https://aistudio.google.com/docs/embeddings
 

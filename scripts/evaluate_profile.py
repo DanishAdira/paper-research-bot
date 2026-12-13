@@ -1,6 +1,5 @@
 """
 研究プロファイルが「関連論文」と「無関係な論文」をスコアで分けられているかを確認する
-（docs/SPEC.md §15.1、Day 1 Step 6）
 
 入力: eval/labeled.yaml（label: 1 = 関連あり / 0 = 無関係）
 処理: 各論文のメタデータを取得 → Gemini で埋め込み → 本番と同じ方法でスコア計算
@@ -41,7 +40,7 @@ from profile_loader import load_profile  # noqa: E402
 from scorer import score_matrix  # noqa: E402
 
 DEFAULT_LABELED = ROOT / "eval" / "labeled.yaml"
-GOOD_ENOUGH = 0.8  # SPEC §15.1 の目安
+GOOD_ENOUGH = 0.8  # ペアワイズ正解率の目安
 
 
 @dataclass(frozen=True)

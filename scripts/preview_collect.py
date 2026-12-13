@@ -1,5 +1,5 @@
 """
-収集〜スコアリングをローカルで実行し、結果を表示する（docs/SPEC.md §15.2、Day 1 Step 5）
+収集〜スコアリングをローカルで実行し、結果を表示する
 
 Lambda の {"mode": "collect", "dry_run": true} と同じ処理で、DynamoDB には何も書かない。
 - arXiv / OpenAlex を検索する（AWS は使わない）
@@ -157,7 +157,7 @@ def _print_top(scored, labels: dict[str, str], top: int) -> None:
 
 
 def _print_top_by_aspect(scored, labels: dict[str, str], n: int) -> None:
-    """観点ごとの上位 n 件（配信は日替わりで観点を回し、その観点の上位から選ぶ。SPEC §7）"""
+    """観点ごとの上位 n 件（配信は日替わりで観点を回し、その観点の上位から選ぶ。SPEC §6）"""
     by_aspect = defaultdict(list)
     for s in scored:  # scored はスコアの高い順
         by_aspect[s.best_aspect].append(s)

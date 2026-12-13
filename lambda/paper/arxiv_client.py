@@ -1,4 +1,4 @@
-"""arXiv API から論文を検索する（docs/SPEC.md §4.1）
+"""arXiv API から論文を検索する（docs/SPEC.md §3.1）
 
 公式ドキュメント（2026-12-05 確認）:
 - https://info.arxiv.org/help/api/user-manual.html
@@ -102,7 +102,7 @@ def _parse_entry(entry: ET.Element, entry_id: str) -> Paper:
     journal_ref = _text(entry, "arxiv:journal_ref")
 
     return build_paper(
-        # 論文誌の DOI が付いていればそちらを主キーにする（SPEC §4.3）
+        # 論文誌の DOI が付いていればそちらを主キーにする（SPEC §3.3）
         paper_id=make_paper_id(doi=doi, arxiv_id=arxiv_id),
         title=_text(entry, "atom:title"),
         abstract=_text(entry, "atom:summary"),

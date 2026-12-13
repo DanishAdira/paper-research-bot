@@ -1,4 +1,4 @@
-"""paper-research-bot の Lambda エントリポイント（docs/SPEC.md §3, §13, §14）
+"""paper-research-bot の Lambda エントリポイント（docs/SPEC.md §2, §12, §13）
 
 イベント:
   {"mode": "collect"}                    収集 → 登録済みを除く → スコア計算 → 候補として保存

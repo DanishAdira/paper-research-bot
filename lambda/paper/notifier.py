@@ -1,4 +1,4 @@
-"""SNS によるメール通知（docs/SPEC.md §9, §14）
+"""SNS によるメール通知（docs/SPEC.md §8, §13）
 
 件名は ASCII のみ・100文字未満。本文は UTF-8 で 240,000 バイトに切り詰める（SNS の上限は 256KB）。
 メッセージを作る関数（build_*）は純粋関数で、送信は publish() だけが行う。
@@ -86,7 +86,7 @@ def build_digest_message(
     s3_uri: str,
     scheduled_aspect_label: str | None = None,
 ) -> tuple[str, str]:
-    """本日の論文のメール（SPEC §9 の構成）
+    """本日の論文のメール（SPEC §8 の構成）
 
     paper: DynamoDB の項目（title, authors, published_date, venue, url, sources）
     scheduled_aspect_label: 今日の予定の観点に候補がなく、別の観点から選んだ場合にその予定の観点名
@@ -126,7 +126,7 @@ def build_no_candidate_message(day: date, total_candidates: int) -> tuple[str, s
 
 
 def build_error_message(now: datetime, mode: str, error: BaseException) -> tuple[str, str]:
-    """処理が止まったときのメール（SPEC §14）"""
+    """処理が止まったときのメール（SPEC §13）"""
     lines = [
         f"paper-research-bot の {mode} が失敗しました（{now:%Y-%m-%d %H:%M}）",
         "",
@@ -152,7 +152,7 @@ def build_collect_warning_message(
     total_queries: int,
     written: int,
 ) -> tuple[str, str]:
-    """収集で一部の検索が失敗したときのメール（SPEC §14）
+    """収集で一部の検索が失敗したときのメール（SPEC §13）
 
     failures: (取得元, 検索語, エラー) のリスト
     """

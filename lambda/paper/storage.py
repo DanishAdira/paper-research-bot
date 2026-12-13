@@ -1,4 +1,4 @@
-"""DynamoDB と S3 への保存・取得（docs/SPEC.md §10）
+"""DynamoDB と S3 への保存・取得（docs/SPEC.md §9）
 
 - テーブル: paper_id が主キー。status=candidate（未配信）/ sent（配信済み）
 - GSI status-score-index: status × score。選定に必要な best_aspect と published_date だけを含む

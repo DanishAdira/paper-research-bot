@@ -1,4 +1,4 @@
-"""OpenAlex API から論文を検索する（docs/SPEC.md §4.2）
+"""OpenAlex API から論文を検索する（docs/SPEC.md §3.2）
 
 公式ドキュメント（2026-12-05 確認。docs.openalex.org は help.openalex.org に移転）:
 - https://help.openalex.org/api/authentication/   認証・料金・レート制限

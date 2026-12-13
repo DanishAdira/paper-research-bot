@@ -1,4 +1,4 @@
-"""収集〜スコアリングの流れ（docs/SPEC.md §3 collect, §14, §15.2）
+"""収集〜スコアリングの流れ（docs/SPEC.md §2 collect, §13）
 
 Lambda の collect モード（Day 2）と、ローカルの scripts/preview_collect.py の両方から使う。
 
@@ -73,7 +73,7 @@ def collect(
 ) -> CollectResult:
     """全検索語 × 全取得元で検索し、重複排除した結果を返す
 
-    1つの検索語・取得元が失敗しても、ログに残して残りを続ける（SPEC §14）。
+    1つの検索語・取得元が失敗しても、ログに残して残りを続ける（SPEC §13）。
     """
     sources = sources if sources is not None else DEFAULT_SOURCES
     all_papers: list[Paper] = []
@@ -134,7 +134,7 @@ def collect_and_score(
 
 
 def log_summary(scored: Sequence[ScoredPaper], distribution: dict[str, float], top_n: int = 10) -> None:
-    """スコアの分布と上位のタイトルをログに出す（SPEC §15.2。アブストラクトは出さない）"""
+    """スコアの分布と上位のタイトルをログに出す（アブストラクトは出さない）"""
     if distribution:
         logger.info(
             "スコア分布: 件数=%d 最小=%.3f 中央値=%.3f 90%%点=%.3f 最大=%.3f",

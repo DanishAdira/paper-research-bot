@@ -1,4 +1,4 @@
-"""Gemini による日本語要約（docs/SPEC.md §8）
+"""Gemini による日本語要約（docs/SPEC.md §7）
 
 - 根拠はタイトルとアブストラクトのみ。Google 検索（grounding）は使わない
 - 出力の見出し:

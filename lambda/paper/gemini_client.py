@@ -75,5 +75,5 @@ def call_with_retry(
 
 
 def is_credit_exhausted(error: BaseException) -> bool:
-    """前払いクレジット不足（HTTP 402）によるエラーか（SPEC §14。通知文の切り替えに使う）"""
+    """前払いクレジット不足（HTTP 402）によるエラーか（SPEC §13。通知文の切り替えに使う）"""
     return isinstance(error, errors.APIError) and error.code == 402
