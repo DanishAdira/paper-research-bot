@@ -16,8 +16,8 @@ from dataclasses import dataclass
 from datetime import date
 from typing import Sequence
 
-from normalizer import is_within
-from storage import CandidateSummary
+from paperbot.common.dates import is_within
+from paperbot.common.storage import CandidateSummary
 
 _EPOCH = date(1970, 1, 1)
 

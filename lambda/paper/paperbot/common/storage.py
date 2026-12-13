@@ -19,9 +19,8 @@ from typing import Any, Iterable
 import boto3
 from botocore.exceptions import ClientError
 
-import config
-from normalizer import Paper
-from scorer import ScoredPaper
+from paperbot.common import config
+from paperbot.common.models import Paper, ScoredPaper
 
 logger = logging.getLogger(__name__)
 

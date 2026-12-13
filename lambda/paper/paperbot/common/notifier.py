@@ -11,8 +11,8 @@ from typing import Any, Mapping, Sequence
 
 import boto3
 
-import config
-from gemini_client import is_credit_exhausted
+from paperbot.common import config
+from paperbot.common.gemini_client import is_credit_exhausted
 
 logger = logging.getLogger(__name__)
 

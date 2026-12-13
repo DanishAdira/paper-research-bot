@@ -383,23 +383,32 @@ paper-research-bot/
 │   └── paper_research_bot_stack.py
 ├── lambda/
 │   └── paper/
-│       ├── handler.py             # modeでcollect / digestを振り分け
-│       ├── config.py
+│       ├── handler.py             # modeでcollect / digestを振り分け、エラー通知
 │       ├── profile.yaml
-│       ├── profile_loader.py
-│       ├── http_util.py           #タイムアウト・リトライ付きのHTTP GET
-│       ├── arxiv_client.py
-│       ├── openalex_client.py
-│       ├── normalizer.py          # ID正規化、title_key、重複排除
-│       ├── collector.py           #収集〜スコアリングの流れ
-│       ├── gemini_client.py       # APIキーの取得、リトライ
-│       ├── embedder.py
-│       ├── scorer.py              #コサイン類似度、best_aspect
-│       ├── selector.py            #選定、関連度★
-│       ├── summarizer.py
-│       ├── storage.py             # DynamoDB・S3
-│       ├── notifier.py
-│       └── requirements.txt       # google-genai, numpy, pyyaml
+│       ├── requirements.txt       # google-genai, numpy, pyyaml
+│       └── paperbot/
+│           ├── common/            # collectとdigestの両方で使う部品
+│           │   ├── config.py
+│           │   ├── profile_loader.py
+│           │   ├── models.py          # Paper、ScoredPaper
+│           │   ├── dates.py           # lookback_start、is_within
+│           │   ├── gemini_client.py   # APIキーの取得、リトライ
+│           │   ├── storage.py         # DynamoDB・S3
+│           │   └── notifier.py
+│           ├── collect/
+│           │   ├── pipeline.py        # run_collect
+│           │   ├── collector.py       # 収集〜スコアリングの流れ
+│           │   ├── normalizer.py      # ID正規化、title_key、重複排除
+│           │   ├── embedder.py
+│           │   ├── scorer.py          # コサイン類似度、best_aspect
+│           │   └── sources/
+│           │       ├── http_util.py       # タイムアウト・リトライ付きのHTTP GET
+│           │       ├── arxiv_client.py
+│           │       └── openalex_client.py
+│           └── digest/
+│               ├── pipeline.py        # run_digest
+│               ├── selector.py        # 選定、関連度★
+│               └── summarizer.py
 ├── scripts/
 │   ├── list_gemini_models.py
 │   ├── check_sources.py
@@ -409,7 +418,10 @@ paper-research-bot/
 ├── eval/
 │   └── labeled.yaml
 └── tests/
-    └── unit/
+    └── unit/                      # common / collect / digestに分けて配置
 ```
+
+- 依存の向きは`collect` → `common`、`digest` → `common`だけにする（`collect`と`digest`はお互いをimportしない）
+- `handler.py`と`profile.yaml`は`lambda/paper/`の直下に置く（Lambdaのハンドラは`handler.lambda_handler`）
 
 `.gitignore`に`build/`、`out/`、`cdk.out/`、`.venv/`、`py/`を含める。

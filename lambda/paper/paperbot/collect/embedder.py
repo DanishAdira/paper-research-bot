@@ -20,9 +20,9 @@ from typing import Any, Sequence
 import numpy as np
 from google.genai import types
 
-import config
-from gemini_client import call_with_retry
-from normalizer import Paper
+from paperbot.common import config
+from paperbot.common.gemini_client import call_with_retry
+from paperbot.common.models import Paper
 
 logger = logging.getLogger(__name__)
 

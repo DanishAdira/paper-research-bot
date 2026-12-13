@@ -4,8 +4,8 @@ import urllib.error
 
 import pytest
 
-import http_util
-from http_util import HttpError, http_get
+from paperbot.collect.sources import http_util
+from paperbot.collect.sources.http_util import HttpError, http_get
 
 
 class _Response(io.BytesIO):

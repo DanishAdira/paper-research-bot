@@ -3,7 +3,7 @@ import copy
 
 import pytest
 
-from profile_loader import ProfileError, load_profile, parse_profile
+from paperbot.common.profile_loader import ProfileError, load_profile, parse_profile
 
 VALID = {
     "version": 1,

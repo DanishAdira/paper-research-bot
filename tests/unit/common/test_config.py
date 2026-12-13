@@ -6,7 +6,7 @@ import importlib
 
 import pytest
 
-import config
+from paperbot.common import config
 
 _VARS = [
     "STATUS_INDEX", "GEMINI_PARAM_NAME", "GEMINI_MODEL", "GEMINI_EMBED_MODEL",

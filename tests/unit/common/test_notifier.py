@@ -3,7 +3,7 @@ from datetime import date, datetime, timedelta, timezone
 
 import pytest
 
-import notifier
+from paperbot.common import notifier
 
 JST = timezone(timedelta(hours=9))
 DAY = date(2026, 12, 6)

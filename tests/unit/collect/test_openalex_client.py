@@ -4,8 +4,8 @@ from datetime import date
 
 import pytest
 
-import openalex_client
-from openalex_client import build_params, parse_work, reconstruct_abstract
+from paperbot.collect.sources import openalex_client
+from paperbot.collect.sources.openalex_client import build_params, parse_work, reconstruct_abstract
 
 SINCE = date(2021, 12, 5)
 UNTIL = date(2026, 12, 5)

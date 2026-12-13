@@ -4,7 +4,7 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 
-from embedder import (
+from paperbot.collect.embedder import (
     embed_aspects,
     embed_papers,
     embed_texts,
@@ -12,7 +12,7 @@ from embedder import (
     format_query,
     normalize_rows,
 )
-from normalizer import Paper
+from paperbot.common.models import Paper
 
 V2 = "gemini-embedding-2"
 V1 = "gemini-embedding-001"
@@ -97,7 +97,7 @@ def test_embed_texts_dimension_mismatch_raises():
 
 
 def test_embed_aspects_and_papers_use_formats(monkeypatch):
-    import config
+    from paperbot.common import config
     monkeypatch.setattr(config, "EMBED_DIM", DIM)
 
     client = FakeClient()

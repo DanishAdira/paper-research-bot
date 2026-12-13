@@ -1,15 +1,20 @@
-"""handler の単体テスト（AWS・Gemini・検索はすべて偽物に差し替える）"""
-from types import SimpleNamespace
+"""handler と collect / digest の pipeline の単体テスト（AWS・Gemini・検索はすべて偽物に差し替える）
 
+pipeline は外部に出る処理をモジュール経由で呼ぶ（例: storage.put_candidates）ので、
+モジュールの属性を差し替えれば偽物に置き換わる。
+"""
 import pytest
 
 import handler
-from collector import CollectResult, QueryFailure, ScoreResult
-from normalizer import build_paper
-from profile_loader import parse_profile
-from scorer import ScoredPaper
-from storage import CandidateSummary
-from summarizer import Summary
+from paperbot.collect import collector
+from paperbot.collect.collector import CollectResult, QueryFailure, ScoreResult
+from paperbot.collect.normalizer import build_paper
+from paperbot.common import gemini_client, notifier, profile_loader, storage
+from paperbot.common.models import ScoredPaper
+from paperbot.common.profile_loader import parse_profile
+from paperbot.common.storage import CandidateSummary
+from paperbot.digest import summarizer
+from paperbot.digest.summarizer import Summary
 
 PROFILE = parse_profile({
     "version": 3,
@@ -30,9 +35,9 @@ def events(monkeypatch):
     """呼び出しを順番に記録する。外部に出る処理はすべて偽物にする"""
     log = []
     monkeypatch.setenv("DIGEST_BUCKET", "test-bucket")
-    monkeypatch.setattr(handler, "load_profile", lambda: PROFILE)
-    monkeypatch.setattr(handler.gemini_client, "get_client", lambda: "fake-client")
-    monkeypatch.setattr(handler.notifier, "publish", lambda subject, body: log.append(("publish", subject, body)))
+    monkeypatch.setattr(profile_loader, "load_profile", lambda: PROFILE)
+    monkeypatch.setattr(gemini_client, "get_client", lambda: "fake-client")
+    monkeypatch.setattr(notifier, "publish", lambda subject, body: log.append(("publish", subject, body)))
     return log
 
 
@@ -70,15 +75,15 @@ def _patch_collect(monkeypatch, events, result):
         events.append(("put_candidates", [s.paper.paper_id for s in scored], version))
         return len(scored), 0
 
-    monkeypatch.setattr(handler.collector, "collect_and_score", fake_collect_and_score)
-    monkeypatch.setattr(handler.storage, "put_candidates", fake_put)
+    monkeypatch.setattr(collector, "collect_and_score", fake_collect_and_score)
+    monkeypatch.setattr(storage, "put_candidates", fake_put)
 
 
 def test_collect_saves_candidates(monkeypatch, events):
     _patch_collect(monkeypatch, events, _score_result())
     result = handler.lambda_handler({"mode": "collect"}, None)
 
-    assert events[0] == ("collect_and_score", "fake-client", handler.storage.filter_new)
+    assert events[0] == ("collect_and_score", "fake-client", storage.filter_new)
     assert events[1] == ("put_candidates", ["a", "b"], 3)
     assert [e for e in events if e[0] == "publish"] == []  # 失敗がなければメールは送らない
     assert result["written"] == 2
@@ -126,8 +131,8 @@ ITEM = {
 
 
 def _patch_digest(monkeypatch, events, candidates, summarize_error=None):
-    monkeypatch.setattr(handler.storage, "list_candidates", lambda: candidates)
-    monkeypatch.setattr(handler.storage, "get_paper", lambda pid: dict(ITEM, paper_id=pid))
+    monkeypatch.setattr(storage, "list_candidates", lambda: candidates)
+    monkeypatch.setattr(storage, "get_paper", lambda pid: dict(ITEM, paper_id=pid))
 
     def fake_summarize(client, paper, stars_text):
         events.append(("summarize", paper.title, paper.aspect_label, stars_text))
@@ -139,9 +144,9 @@ def _patch_digest(monkeypatch, events, candidates, summarize_error=None):
         events.append(("save_digest", pid))
         return f"digests/x/{pid}.md"
 
-    monkeypatch.setattr(handler.summarizer, "summarize", fake_summarize)
-    monkeypatch.setattr(handler.storage, "save_digest", fake_save)
-    monkeypatch.setattr(handler.storage, "mark_sent", lambda pid, now, key: events.append(("mark_sent", pid, key)))
+    monkeypatch.setattr(summarizer, "summarize", fake_summarize)
+    monkeypatch.setattr(storage, "save_digest", fake_save)
+    monkeypatch.setattr(storage, "mark_sent", lambda pid, now, key: events.append(("mark_sent", pid, key)))
 
 
 def test_digest_full_flow_in_order(monkeypatch, events):
@@ -189,6 +194,6 @@ def test_error_notification_failure_does_not_hide_original_error(monkeypatch, ev
     def broken_publish(subject, body):
         raise ConnectionError("sns down")
 
-    monkeypatch.setattr(handler.notifier, "publish", broken_publish)
+    monkeypatch.setattr(notifier, "publish", broken_publish)
     with pytest.raises(ValueError):  # 元の例外がそのまま投げられる
         handler.lambda_handler({"mode": "oops"}, None)

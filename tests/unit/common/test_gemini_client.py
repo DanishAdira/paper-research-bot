@@ -6,7 +6,7 @@ from types import SimpleNamespace
 
 import pytest
 
-import gemini_client
+from paperbot.common import gemini_client
 
 
 class FakeAPIError(Exception):

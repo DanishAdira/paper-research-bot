@@ -5,19 +5,11 @@
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
 from typing import Sequence
 
 import numpy as np
 
-from normalizer import Paper
-
-
-@dataclass(frozen=True)
-class ScoredPaper:
-    paper: Paper
-    score: float
-    best_aspect: str
+from paperbot.common.models import Paper, ScoredPaper
 
 
 def score_matrix(

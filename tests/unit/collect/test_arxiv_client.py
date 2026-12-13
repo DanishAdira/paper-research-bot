@@ -4,8 +4,8 @@ from urllib.parse import urlencode
 
 import pytest
 
-import arxiv_client
-from arxiv_client import ArxivApiError, build_search_query, parse_feed
+from paperbot.collect.sources import arxiv_client
+from paperbot.collect.sources.arxiv_client import ArxivApiError, build_search_query, parse_feed
 
 SINCE = date(2021, 12, 5)
 UNTIL = date(2026, 12, 5)

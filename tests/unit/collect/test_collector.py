@@ -4,10 +4,10 @@ from types import SimpleNamespace
 
 import pytest
 
-import config
-from collector import collect, collect_and_score
-from normalizer import build_paper
-from profile_loader import parse_profile
+from paperbot.common import config
+from paperbot.collect.collector import collect, collect_and_score
+from paperbot.collect.normalizer import build_paper
+from paperbot.common.profile_loader import parse_profile
 
 SINCE = date(2021, 12, 5)
 UNTIL = date(2026, 12, 5)

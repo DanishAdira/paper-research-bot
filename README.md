@@ -47,29 +47,38 @@ paper-research-bot/
 ├── infra/
 │   └── paper_research_bot_stack.py   # CDKスタック
 ├── lambda/
-│   └── paper/                # Lambdaのコード（1モジュール1責務）
-│       ├── handler.py        # エントリポイント（collect / digestの振り分け）
+│   └── paper/                # Lambdaのコード
+│       ├── handler.py        # エントリポイント（collect / digestの振り分けとエラー通知）
 │       ├── profile.yaml      # 研究プロファイル（観点ごとの説明文と検索語）
-│       ├── profile_loader.py # 研究プロファイルの読み込み
-│       ├── config.py         # 環境変数の読み込み
-│       ├── http_util.py      # HTTPリクエスト（タイムアウト・リトライ）
-│       ├── arxiv_client.py   # arXiv API
-│       ├── openalex_client.py  # OpenAlex API
-│       ├── normalizer.py     # 正規化・重複排除
-│       ├── collector.py      # 収集とスコア化の流れ
-│       ├── gemini_client.py  # Geminiクライアント（APIキーの取得・リトライ）
-│       ├── embedder.py       # 埋め込み
-│       ├── scorer.py         # 類似度・スコア
-│       ├── selector.py       # 配信する1件の選定と関連度★で表示
-│       ├── summarizer.py     # 要約
-│       ├── storage.py        # DynamoDB / S3
-│       ├── notifier.py       # SNS（メール本文の組み立て）
-│       └── requirements.txt  # レイヤーに入れるライブラリ
+│       ├── requirements.txt  # レイヤーに入れるライブラリ
+│       └── paperbot/
+│           ├── common/       # collectとdigestの両方で使う部品
+│           │   ├── config.py           # 環境変数の読み込み
+│           │   ├── profile_loader.py   # 研究プロファイルの読み込み
+│           │   ├── models.py           # 論文のデータ型（Paper，ScoredPaper）
+│           │   ├── dates.py            # 対象期間（過去5年）の計算
+│           │   ├── gemini_client.py    # Geminiクライアント（APIキーの取得・リトライ）
+│           │   ├── storage.py          # DynamoDB / S3
+│           │   └── notifier.py         # SNS（メール本文の組み立て）
+│           ├── collect/      # 週1回の収集・スコア化
+│           │   ├── pipeline.py         # collectの処理の流れ
+│           │   ├── collector.py        # 検索・重複排除・スコア化
+│           │   ├── normalizer.py       # 正規化・重複排除
+│           │   ├── embedder.py         # 埋め込み
+│           │   ├── scorer.py           # 類似度・スコア
+│           │   └── sources/
+│           │       ├── http_util.py        # HTTPリクエスト（タイムアウト・リトライ）
+│           │       ├── arxiv_client.py     # arXiv API
+│           │       └── openalex_client.py  # OpenAlex API
+│           └── digest/       # 毎朝の選定・要約・配信
+│               ├── pipeline.py         # digestの処理の流れ
+│               ├── selector.py         # 配信する1件の選定と関連度★
+│               └── summarizer.py       # 要約
 ├── scripts/                  # ローカルで使う確認・評価用スクリプト
 ├── eval/
 │   └── labeled.yaml          # プロファイル評価用のラベル付き論文
 ├── tests/
-│   └── unit/                 # 単体テスト（外部APIはモック）
+│   └── unit/                 # 単体テスト（外部APIはモック．common / collect / digestに分けて配置）
 ├── docs/
 │   └── SPEC.md               # 仕様書
 ├── requirements.txt          # CDK用

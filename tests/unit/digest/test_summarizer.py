@@ -3,7 +3,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from summarizer import (
+from paperbot.digest.summarizer import (
     NOT_IN_ABSTRACT,
     PaperForSummary,
     assemble_markdown,

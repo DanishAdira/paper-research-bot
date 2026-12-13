@@ -22,15 +22,15 @@ import urllib.parse
 from datetime import date
 from typing import Any
 
-from http_util import Fetcher, http_get
-from normalizer import (
-    Paper,
+from paperbot.collect.normalizer import (
     arxiv_id_from_url,
     build_paper,
-    is_within,
     make_paper_id,
     normalize_doi,
 )
+from paperbot.collect.sources.http_util import Fetcher, http_get
+from paperbot.common.dates import is_within
+from paperbot.common.models import Paper
 
 logger = logging.getLogger(__name__)
 

@@ -5,9 +5,9 @@ from decimal import Decimal
 import pytest
 from botocore.exceptions import ClientError
 
-import storage
-from normalizer import build_paper
-from scorer import ScoredPaper
+from paperbot.common import storage
+from paperbot.collect.normalizer import build_paper
+from paperbot.common.models import ScoredPaper
 
 JST = timezone(timedelta(hours=9))
 NOW = datetime(2026, 12, 13, 8, 15, tzinfo=JST)

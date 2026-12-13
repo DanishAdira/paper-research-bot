@@ -12,7 +12,7 @@ import boto3
 from google import genai
 from google.genai import errors, types
 
-import config
+from paperbot.common import config
 
 logger = logging.getLogger(__name__)
 

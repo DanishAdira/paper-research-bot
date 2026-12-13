@@ -15,8 +15,10 @@ import time
 import xml.etree.ElementTree as ET
 from datetime import date
 
-from http_util import Fetcher, http_get
-from normalizer import Paper, build_paper, is_within, make_paper_id, normalize_arxiv_id
+from paperbot.collect.normalizer import build_paper, make_paper_id, normalize_arxiv_id
+from paperbot.collect.sources.http_util import Fetcher, http_get
+from paperbot.common.dates import is_within
+from paperbot.common.models import Paper
 
 logger = logging.getLogger(__name__)
 

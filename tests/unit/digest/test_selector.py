@@ -4,8 +4,8 @@ from datetime import date
 
 import pytest
 
-from selector import aspect_order, format_stars, select, star_rating
-from storage import CandidateSummary
+from paperbot.digest.selector import aspect_order, format_stars, select, star_rating
+from paperbot.common.storage import CandidateSummary
 
 ASPECTS = ["a", "b", "c"]
 # 1970-01-01 から 20430 日 → 20430 % 3 = 0 なので、この日の観点は "a"

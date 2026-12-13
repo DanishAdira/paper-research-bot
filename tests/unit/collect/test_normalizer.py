@@ -3,20 +3,19 @@ from datetime import date
 
 import pytest
 
-from normalizer import (
-    Paper,
+from paperbot.collect.normalizer import (
     arxiv_id_from_doi,
     arxiv_id_from_url,
     build_paper,
     clean_text,
     deduplicate,
-    is_within,
-    lookback_start,
     make_paper_id,
     make_title_key,
     normalize_arxiv_id,
     normalize_doi,
 )
+from paperbot.common.dates import is_within, lookback_start
+from paperbot.common.models import Paper
 
 
 @pytest.mark.parametrize(

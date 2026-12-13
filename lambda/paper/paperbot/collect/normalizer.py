@@ -1,14 +1,17 @@
 """論文レコードの正規化と重複排除（docs/SPEC.md §3.3）
 
 ここにある関数はすべて純粋関数（外部APIや AWS を使わない）なので、単体テストで確認する。
+論文レコードの型（Paper）は保存処理でも使うため paperbot.common.models に、
+期間の計算（lookback_start / is_within）は配信でも使うため paperbot.common.dates に置く。
 """
 from __future__ import annotations
 
 import html
 import re
 import unicodedata
-from dataclasses import dataclass, field, replace
-from datetime import date
+from dataclasses import replace
+
+from paperbot.common.models import Paper
 
 MAX_AUTHORS = 10
 
@@ -24,21 +27,6 @@ _HTML_TAG = re.compile(r"<[^>]+>")
 
 # paper_id の種類ごとの優先度（小さいほど優先）。重複をまとめるとき、優先度の高い ID を残す
 _ID_PRIORITY = {"doi": 0, "arxiv": 1, "openalex": 2}
-
-
-@dataclass
-class Paper:
-    """共通の論文レコード"""
-
-    paper_id: str
-    title: str
-    abstract: str
-    authors: list[str]
-    published_date: str  # YYYY-MM-DD
-    venue: str | None
-    url: str
-    sources: list[str] = field(default_factory=list)
-    title_key: str = ""
 
 
 # ===== ID の正規化 =====
@@ -143,25 +131,6 @@ def build_paper(
         sources=[source],
         title_key=make_title_key(clean_title),
     )
-
-
-# ===== 期間 =====
-
-def lookback_start(today: date, years: int) -> date:
-    """today から years 年さかのぼった日（2月29日は前年以前に無ければ2月28日にする）"""
-    try:
-        return today.replace(year=today.year - years)
-    except ValueError:
-        return today.replace(year=today.year - years, day=28)
-
-
-def is_within(published_date: str, since: date, until: date) -> bool:
-    """公開日（YYYY-MM-DD）が since 以上 until 以下か。日付として読めなければ False"""
-    try:
-        d = date.fromisoformat(published_date)
-    except ValueError:
-        return False
-    return since <= d <= until
 
 
 # ===== 重複排除 =====

@@ -2,8 +2,8 @@
 import numpy as np
 import pytest
 
-from normalizer import Paper
-from scorer import score_distribution, score_matrix, score_papers
+from paperbot.common.models import Paper
+from paperbot.collect.scorer import score_distribution, score_matrix, score_papers
 
 ASPECT_IDS = ["fruit", "iot"]
 # 観点ベクトル（正規化済み）: fruit = x軸方向、iot = y軸方向

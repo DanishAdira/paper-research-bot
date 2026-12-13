@@ -7,7 +7,8 @@ from pathlib import Path
 
 import yaml
 
-DEFAULT_PROFILE_PATH = Path(__file__).resolve().parent / "profile.yaml"
+# lambda/paper/profile.yaml（このファイルは lambda/paper/paperbot/common/ にある）
+DEFAULT_PROFILE_PATH = Path(__file__).resolve().parents[2] / "profile.yaml"
 
 _ASPECT_ID_PATTERN = re.compile(r"^[A-Za-z0-9_]+$")
 

@@ -19,8 +19,8 @@ from typing import Any, Sequence
 
 from google.genai import types
 
-import config
-from gemini_client import call_with_retry
+from paperbot.common import config
+from paperbot.common.gemini_client import call_with_retry
 
 logger = logging.getLogger(__name__)
 

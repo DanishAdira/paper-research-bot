@@ -1,6 +1,6 @@
 """収集〜スコアリングの流れ（docs/SPEC.md §2 collect, §13）
 
-Lambda の collect モード（Day 2）と、ローカルの scripts/preview_collect.py の両方から使う。
+Lambda の collect モード（paperbot.collect.pipeline）と、ローカルの scripts/preview_collect.py の両方から使う。
 
 流れ:
   1. 各検索語で arXiv / OpenAlex を検索（1つの失敗で全体を止めない）
@@ -15,12 +15,12 @@ from dataclasses import dataclass, field
 from datetime import date
 from typing import Any, Callable, Protocol, Sequence
 
-import arxiv_client
-import openalex_client
-from embedder import embed_aspects, embed_papers
-from normalizer import Paper, deduplicate
-from profile_loader import Profile
-from scorer import ScoredPaper, score_distribution, score_papers
+from paperbot.collect.embedder import embed_aspects, embed_papers
+from paperbot.collect.normalizer import deduplicate
+from paperbot.collect.scorer import score_distribution, score_papers
+from paperbot.collect.sources import arxiv_client, openalex_client
+from paperbot.common.models import Paper, ScoredPaper
+from paperbot.common.profile_loader import Profile
 
 logger = logging.getLogger(__name__)
 
