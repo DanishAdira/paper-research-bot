@@ -21,3 +21,6 @@ cdk.out
 /build
 
 /data
+
+CLAUDE.md
+docs/DEV_NOTES.md

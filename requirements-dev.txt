@@ -1,6 +1,8 @@
 -r requirements.txt
 pytest==8.4.2
 
-# scripts/ 配下のローカル実行用
+# For local scripts under scripts/ (reuse the same modules as the Lambda)
 boto3
 google-genai
+numpy
+pyyaml

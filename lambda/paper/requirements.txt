@@ -1,0 +1,5 @@
+# Dependencies for the Lambda layer (build/layer).
+# boto3 is provided by the Lambda Python 3.12 runtime, so it is not listed here.
+google-genai
+numpy
+pyyaml
