@@ -1,0 +1,33 @@
+# プロファイル評価用のラベル付き論文の書き方の例（scripts/evaluate_profile.py で使う）
+#
+# 使い方: このファイルを eval/labeled.yaml としてコピーし、自分が読んだ論文に置き換える
+#   Copy-Item eval\labeled.example.yaml eval\labeled.yaml
+# eval/labeled.yaml は Git の管理外（.gitignore）
+#
+# - id:    論文ID。doi:<DOI> / arxiv:<ID> / openalex:<W...> のいずれか
+# - label: 1 = 自分の研究に関連する / 0 = 無関係
+# - title: 確認用（評価には使わない。メタデータは id で取得し直す）
+# - memo:  選んだ理由など（評価には使わない）
+
+papers:
+  # ===== 関連あり（1）=====
+  - id: doi:10.0000/example.related.1
+    label: 1
+    title: (例) Tomato yield prediction from greenhouse environmental data
+    memo: 研究テーマそのもの
+
+  - id: arxiv:0000.00000
+    label: 1
+    title: (例) A time-series forecasting method applicable to crop growth
+    memo: 手法として参考になる
+
+  # ===== 無関係（0）=====
+  - id: doi:10.0000/example.confusing.1
+    label: 0
+    title: (例) Yield prediction of wheat using satellite images
+    memo: 紛らわしい（作物と手法が違う）
+
+  - id: openalex:W0000000000
+    label: 0
+    title: (例) A study on the history of European railways
+    memo: 明らかに無関係

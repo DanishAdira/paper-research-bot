@@ -1,0 +1,42 @@
+# 研究プロファイルのサンプル（テーマは架空）
+#
+# 使い方: このファイルを同じフォルダに profile.yaml としてコピーし、自分の研究テーマに書き換える
+#   Copy-Item lambda\paper\profile.example.yaml lambda\paper\profile.yaml
+# profile.yaml は Git の管理外（.gitignore）。Lambda にはデプロイ時に手元の profile.yaml が入る
+#
+# - aspects: 研究テーマの観点。テーマを1つの文章にまとめると特徴が平均化されるため、観点ごとに分ける
+#   - id:      観点ID（英数字とアンダースコア、重複不可）。DynamoDB の best_aspect に保存される
+#   - label:   日本語の表示名（メール本文に出る）
+#   - text:    埋め込み用の説明文（英語）。スコアはこの文との類似度で決まる
+#   - queries: arXiv / OpenAlex の検索語（英語）。OpenAlex は全単語の AND で検索するため、2〜3語の短い語が効果的
+# - 内容を変更したら version を上げること（既存候補のスコアは古い version のまま残る）
+
+version: 1
+aspects:
+  - id: tomato_yield_prediction
+    label: トマトの収量予測
+    text: >
+      Yield prediction of greenhouse tomatoes using environmental sensor data
+      and machine learning, including time-series forecasting of harvest amounts.
+    queries:
+      - tomato yield prediction
+      - greenhouse tomato machine learning
+      - crop yield forecasting time series
+
+  - id: plant_disease_detection
+    label: 画像による病害検出
+    text: >
+      Detection and classification of plant diseases from leaf images using
+      deep learning, for early diagnosis in greenhouse and field crops.
+    queries:
+      - plant disease detection deep learning
+      - leaf disease classification image
+
+  - id: greenhouse_iot
+    label: 施設園芸のIoTセンシング
+    text: >
+      IoT sensor networks and cloud data pipelines for greenhouse environment
+      monitoring and smart agriculture.
+    queries:
+      - greenhouse IoT sensor network monitoring
+      - smart agriculture cloud data pipeline

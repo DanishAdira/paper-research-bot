@@ -138,7 +138,8 @@ class PaperResearchBotStack(Stack):
             handler="handler.lambda_handler",
             code=_lambda.Code.from_asset(
                 str(LAMBDA_CODE_DIR),
-                exclude=["__pycache__", "*.pyc", "requirements.txt"],
+                # profile.example.yaml はクローンした人向けのサンプルで、Lambda では使わない
+                exclude=["__pycache__", "*.pyc", "requirements.txt", "profile.example.yaml"],
             ),
             layers=[deps_layer],
             memory_size=512,

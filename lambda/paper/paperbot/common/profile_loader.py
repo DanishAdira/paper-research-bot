@@ -51,6 +51,11 @@ class Profile:
 def load_profile(path: str | Path | None = None) -> Profile:
     """profile.yaml を読み込んで検証する。path 省略時はこのモジュールと同じ場所のファイル"""
     profile_path = Path(path) if path is not None else DEFAULT_PROFILE_PATH
+    if path is None and not profile_path.exists():
+        # profile.yaml は Git の管理外なので、クローン直後は存在しない
+        raise FileNotFoundError(
+            f"{profile_path} がありません。同じフォルダの profile.example.yaml をコピーして作成してください"
+        )
     # Windows の既定エンコーディング（cp932）で読まれないよう、UTF-8 を明示する
     with profile_path.open(encoding="utf-8") as f:
         data = yaml.safe_load(f)

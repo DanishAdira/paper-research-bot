@@ -3,7 +3,14 @@ import copy
 
 import pytest
 
-from paperbot.common.profile_loader import ProfileError, load_profile, parse_profile
+from paperbot.common.profile_loader import (
+    DEFAULT_PROFILE_PATH,
+    ProfileError,
+    load_profile,
+    parse_profile,
+)
+
+EXAMPLE_PROFILE_PATH = DEFAULT_PROFILE_PATH.with_name("profile.example.yaml")
 
 VALID = {
     "version": 1,
@@ -28,11 +35,31 @@ def _valid() -> dict:
     return copy.deepcopy(VALID)
 
 
-def test_repository_profile_is_valid():
-    """リポジトリの profile.yaml が読み込めること"""
+def test_example_profile_is_valid():
+    """サンプルの profile.example.yaml が読み込めること"""
+    profile = load_profile(EXAMPLE_PROFILE_PATH)
+    assert profile.version >= 1
+    assert len(profile.aspects) >= 1
+
+
+@pytest.mark.skipif(
+    not DEFAULT_PROFILE_PATH.exists(),
+    reason="profile.yaml がない（Git の管理外のため、クローン直後は存在しない）",
+)
+def test_local_profile_is_valid():
+    """手元の profile.yaml（デプロイされるもの）が読み込めること"""
     profile = load_profile()
     assert profile.version >= 1
     assert len(profile.aspects) >= 1
+
+
+def test_missing_default_profile_explains_how_to_create(monkeypatch, tmp_path):
+    """profile.yaml がないとき、サンプルからの作り方をエラーで伝えること"""
+    from paperbot.common import profile_loader
+
+    monkeypatch.setattr(profile_loader, "DEFAULT_PROFILE_PATH", tmp_path / "profile.yaml")
+    with pytest.raises(FileNotFoundError, match="profile.example.yaml"):
+        profile_loader.load_profile()
 
 
 def test_parse_valid_profile():
