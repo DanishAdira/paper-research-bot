@@ -33,11 +33,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "lambda" / "paper"))
 
-import config  # noqa: E402
-from collector import CollectResult, collect, collect_and_score  # noqa: E402
-from gemini_client import get_client  # noqa: E402
-from normalizer import Paper, lookback_start  # noqa: E402
-from profile_loader import load_profile  # noqa: E402
+from paperbot.common import config  # noqa: E402
+from paperbot.collect.collector import CollectResult, collect, collect_and_score  # noqa: E402
+from paperbot.common.gemini_client import get_client  # noqa: E402
+from paperbot.common.dates import lookback_start  # noqa: E402
+from paperbot.common.models import Paper  # noqa: E402
+from paperbot.common.profile_loader import load_profile  # noqa: E402
 
 OUT_DIR = ROOT / "out"
 CACHE_PATH = OUT_DIR / "preview_papers.json"

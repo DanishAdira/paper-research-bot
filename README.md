@@ -47,31 +47,40 @@ paper-research-bot/
 ├── infra/
 │   └── paper_research_bot_stack.py   # CDKスタック
 ├── lambda/
-│   └── paper/                # Lambdaのコード（1モジュール1責務）
-│       ├── handler.py        # エントリポイント（collect / digestの振り分け）
-│       ├── profile.yaml      # 研究プロファイル（観点ごとの説明文と検索語）
-│       ├── profile_loader.py # 研究プロファイルの読み込み
-│       ├── config.py         # 環境変数の読み込み
-│       ├── http_util.py      # HTTPリクエスト（タイムアウト・リトライ）
-│       ├── arxiv_client.py   # arXiv API
-│       ├── openalex_client.py  # OpenAlex API
-│       ├── normalizer.py     # 正規化・重複排除
-│       ├── collector.py      # 収集とスコア化の流れ
-│       ├── gemini_client.py  # Geminiクライアント（APIキーの取得・リトライ）
-│       ├── embedder.py       # 埋め込み
-│       ├── scorer.py         # 類似度・スコア
-│       ├── selector.py       # 配信する1件の選定と関連度★で表示
-│       ├── summarizer.py     # 要約
-│       ├── storage.py        # DynamoDB / S3
-│       ├── notifier.py       # SNS（メール本文の組み立て）
-│       └── requirements.txt  # レイヤーに入れるライブラリ
+│   └── paper/                # Lambdaのコード
+│       ├── handler.py        # エントリポイント（collect / digestの振り分けとエラー通知）
+│       ├── profile.example.yaml  # 研究プロファイルのサンプル（観点ごとの説明文と検索語）
+│       ├── profile.yaml      # 実際の研究プロファイル（Git管理外．サンプルをコピーして作る）
+│       ├── requirements.txt  # レイヤーに入れるライブラリ
+│       └── paperbot/
+│           ├── common/       # collectとdigestの両方で使う部品
+│           │   ├── config.py           # 環境変数の読み込み
+│           │   ├── profile_loader.py   # 研究プロファイルの読み込み
+│           │   ├── models.py           # 論文のデータ型（Paper，ScoredPaper）
+│           │   ├── dates.py            # 対象期間（過去5年）の計算
+│           │   ├── gemini_client.py    # Geminiクライアント（APIキーの取得・リトライ）
+│           │   ├── storage.py          # DynamoDB / S3
+│           │   └── notifier.py         # SNS（メール本文の組み立て）
+│           ├── collect/      # 週1回の収集・スコア化
+│           │   ├── pipeline.py         # collectの処理の流れ
+│           │   ├── collector.py        # 検索・重複排除・スコア化
+│           │   ├── normalizer.py       # 正規化・重複排除
+│           │   ├── embedder.py         # 埋め込み
+│           │   ├── scorer.py           # 類似度・スコア
+│           │   └── sources/
+│           │       ├── http_util.py        # HTTPリクエスト（タイムアウト・リトライ）
+│           │       ├── arxiv_client.py     # arXiv API
+│           │       └── openalex_client.py  # OpenAlex API
+│           └── digest/       # 毎朝の選定・要約・配信
+│               ├── pipeline.py         # digestの処理の流れ
+│               ├── selector.py         # 配信する1件の選定と関連度★
+│               └── summarizer.py       # 要約
 ├── scripts/                  # ローカルで使う確認・評価用スクリプト
 ├── eval/
-│   └── labeled.yaml          # プロファイル評価用のラベル付き論文
+│   ├── labeled.example.yaml  # プロファイル評価用のラベル付き論文の書き方の例
+│   └── labeled.yaml          # 実際のラベル付き論文（Git管理外）
 ├── tests/
-│   └── unit/                 # 単体テスト（外部APIはモック）
-├── docs/
-│   └── SPEC.md               # 仕様書
+│   └── unit/                 # 単体テスト（外部APIはモック．common / collect / digestに分けて配置）
 ├── requirements.txt          # CDK用
 └── requirements-dev.txt      # ローカル開発・テスト用
 ```
@@ -159,7 +168,19 @@ py\Scripts\Activate.ps1
 pip install -r requirements-dev.txt
 ```
 
-### 2. Gemini APIキーをSSMパラメータストアに登録
+### 2. 研究プロファイルの作成
+
+実際の研究プロファイルと評価用のラベル付き論文はGitの管理外です．サンプルをコピーして，自分の研究テーマに書き換えます．
+
+```powershell
+Copy-Item lambda\paper\profile.example.yaml lambda\paper\profile.yaml
+Copy-Item eval\labeled.example.yaml eval\labeled.yaml
+```
+
+- `profile.yaml`はデプロイ時にLambdaへ入ります．ない場合は`cdk synth` / `cdk deploy`がエラーで止まります．
+- `labeled.yaml`は評価スクリプト（`scripts/evaluate_profile.py`）でだけ使います．
+
+### 3. Gemini APIキーをSSMパラメータストアに登録
 
 AWSコンソールの「Systems Manager → パラメータストア」で，次の内容で作成します．
 
@@ -169,7 +190,7 @@ AWSコンソールの「Systems Manager → パラメータストア」で，次
 
 CLIで登録するとキーがコマンド履歴に残るため，コンソールでの登録をおすすめします．Lambdaとローカルのスクリプトは，このパラメータを読み取るだけで，変更はしません．
 
-### 3. Lambdaレイヤーのビルド
+### 4. Lambdaレイヤーのビルド
 
 Lambda（Linux）用のライブラリを`build/layer`に入れます．`lambda/paper/requirements.txt`を変更したら再実行してください．
 
@@ -184,7 +205,7 @@ pip install -r lambda\paper\requirements.txt `
   --upgrade
 ```
 
-### 4. デプロイ
+### 5. デプロイ
 
 ```powershell
 pytest
@@ -192,7 +213,7 @@ cdk diff PaperResearchBotStack
 cdk deploy PaperResearchBotStack
 ```
 
-### 5. メール通知のサブスクリプション
+### 6. メール通知のサブスクリプション
 
 ```powershell
 $topicArn = aws cloudformation describe-stacks `
@@ -209,7 +230,7 @@ aws sns subscribe `
 
 届いた確認メールの「Confirm subscription」を開くと購読が有効になります．
 
-### 6. 動作確認（手動実行）
+### 7. 動作確認（手動実行）
 
 デプロイ直後はテーブルが空なので，先にcollectを実行します（数分かかります）
 
@@ -257,7 +278,7 @@ Get-Content out\response.json -Encoding UTF8
 
 1. `lambda/paper/profile.yaml`を編集し，`version`を上げる（ファイル先頭のコメントに変更履歴を書く）
 2. 必要ならローカルで確認する（下の「ローカルのスクリプト」）
-  - `test_repository_profile_is_valid`が、実際の`profile.yaml`を読み込んで形式をチェック
+  - `test_local_profile_is_valid`が，手元の`profile.yaml`を読み込んで形式をチェック
 3. `pytest` → `cdk diff` → `cdk deploy`で変更をデプロイ
 
 新しい検索語での収集は，次の月曜（または手動のcollect）から反映されます．

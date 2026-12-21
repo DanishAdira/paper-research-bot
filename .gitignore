@@ -24,3 +24,8 @@ cdk.out
 
 CLAUDE.md
 docs/DEV_NOTES.md
+docs/SPEC.md
+
+# 実際の研究テーマを含むファイル（公開用には *.example.yaml を使う）
+lambda/paper/profile.yaml
+eval/labeled.yaml

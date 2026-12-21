@@ -17,12 +17,12 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "lambda" / "paper"))
 
-import config  # noqa: E402
-from embedder import embed_aspects, embed_papers  # noqa: E402
-from gemini_client import get_client  # noqa: E402
-from normalizer import build_paper  # noqa: E402
-from profile_loader import load_profile  # noqa: E402
-from scorer import score_papers  # noqa: E402
+from paperbot.common import config  # noqa: E402
+from paperbot.collect.embedder import embed_aspects, embed_papers  # noqa: E402
+from paperbot.common.gemini_client import get_client  # noqa: E402
+from paperbot.collect.normalizer import build_paper  # noqa: E402
+from paperbot.common.profile_loader import load_profile  # noqa: E402
+from paperbot.collect.scorer import score_papers  # noqa: E402
 
 # (期待: 関連あり / なし, タイトル, アブストラクト)
 SAMPLES = [

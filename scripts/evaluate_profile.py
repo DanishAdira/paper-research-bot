@@ -30,14 +30,15 @@ import yaml
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "lambda" / "paper"))
 
-import arxiv_client  # noqa: E402
-import config  # noqa: E402
-import openalex_client  # noqa: E402
-from embedder import embed_aspects, embed_papers  # noqa: E402
-from http_util import HttpError  # noqa: E402
-from normalizer import Paper, arxiv_id_from_url, normalize_arxiv_id, normalize_doi  # noqa: E402
-from profile_loader import load_profile  # noqa: E402
-from scorer import score_matrix  # noqa: E402
+from paperbot.collect.sources import arxiv_client  # noqa: E402
+from paperbot.common import config  # noqa: E402
+from paperbot.collect.sources import openalex_client  # noqa: E402
+from paperbot.collect.embedder import embed_aspects, embed_papers  # noqa: E402
+from paperbot.collect.sources.http_util import HttpError  # noqa: E402
+from paperbot.collect.normalizer import arxiv_id_from_url, normalize_arxiv_id, normalize_doi  # noqa: E402
+from paperbot.common.models import Paper  # noqa: E402
+from paperbot.common.profile_loader import load_profile  # noqa: E402
+from paperbot.collect.scorer import score_matrix  # noqa: E402
 
 DEFAULT_LABELED = ROOT / "eval" / "labeled.yaml"
 GOOD_ENOUGH = 0.8  # ペアワイズ正解率の目安
@@ -207,7 +208,7 @@ def main() -> None:
         sys.exit("評価できる論文がありません。")
 
     # 本番と同じ方法でスコアを計算する
-    from gemini_client import get_client  # SSM へのアクセスはここで初めて行う
+    from paperbot.common.gemini_client import get_client  # SSM へのアクセスはここで初めて行う
     client = get_client()
     print(f"\n埋め込み中（論文 {len(targets)} 件 + 観点 {len(profile.aspects)} 個）...")
     aspect_vectors = embed_aspects(client, [a.text for a in profile.aspects])

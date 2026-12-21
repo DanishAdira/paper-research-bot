@@ -16,10 +16,11 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "lambda" / "paper"))
 
-import arxiv_client  # noqa: E402
-import config  # noqa: E402
-import openalex_client  # noqa: E402
-from normalizer import deduplicate, lookback_start  # noqa: E402
+from paperbot.collect.sources import arxiv_client  # noqa: E402
+from paperbot.common import config  # noqa: E402
+from paperbot.collect.sources import openalex_client  # noqa: E402
+from paperbot.collect.normalizer import deduplicate  # noqa: E402
+from paperbot.common.dates import lookback_start  # noqa: E402
 
 
 def main() -> None:
